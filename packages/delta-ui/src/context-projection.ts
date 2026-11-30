@@ -22,7 +22,6 @@ const CompactionStatusSchema = z.object({
 
 export const EMPTY_COMPACTION_STATUS: CompactionStatus = Object.freeze({ seq: -1, phase: 'idle', failed: false })
 
-/** Project the latest durable compaction lifecycle for a chat activity indicator. */
 export function foldCompactionStatus(state: CompactionStatus, event: CompactionEvent): CompactionStatus {
   const data = event.data && typeof event.data === 'object' ? event.data as Record<string, unknown> : undefined
   if (event.type === 'compaction/start') return { seq: event.seq, phase: 'running', failed: false }

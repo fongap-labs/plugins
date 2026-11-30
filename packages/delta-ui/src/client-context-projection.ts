@@ -1,4 +1,3 @@
-/** Read-only context projection for the single browser bundle. */
 interface AssistantChatSnapshot {
   legacy?: { nodes?: readonly Record<string, any>[] }
   nodes?: { values(): readonly Record<string, any>[] }

@@ -107,7 +107,6 @@ function createController(): DeltaController {
       activeSidebarRight = undefined
       listeners.clear()
     },
-    // Used by the owning activation to sync a host language switch.
     syncLanguage: () => {
       const next = language()
       if (next !== snapshot.language) publish({ language: next })

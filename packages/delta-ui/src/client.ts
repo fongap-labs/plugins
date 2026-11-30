@@ -2080,7 +2080,6 @@ function installHostSearch(
     onInlineInput()
   })
 
-  // ---------------- Centered Command Search Palette ----------------
   // Unscoped sidebar search has no authorized composer target. Copy only.
   // Scoped composer insertion uses Host-provided InputActions, never editor DOM.
   const copySlashCommand = (commandName: string): void => {
@@ -2324,7 +2323,6 @@ function installHostSearch(
       return terms.every(t => lower.includes(t))
     }
 
-    // 1. Sessions (titles + host in-memory message content hits)
     // Reuse one snapshot across title scoring and matching content hits.
     const sessionById = sessions.list.getSnapshot().byId
     const allSessions = Object.values(sessionById)
@@ -2383,7 +2381,6 @@ function installHostSearch(
       if (!q && items.length >= 8) break
     }
 
-    // 2. Workspaces
     for (const ws of wsList) {
       const safePath = redactPathForUi(ws.path)
       const title = ws.title?.trim() || safePath
@@ -2401,7 +2398,6 @@ function installHostSearch(
       })
     }
 
-    // 3. Plugins, Skills/Commands, Shortcuts
     if (cachedCatalog) {
       for (const p of cachedCatalog.plugins) {
         if (matchText(p.keywords || p.title)) items.push(p)
@@ -2414,7 +2410,6 @@ function installHostSearch(
       }
     }
 
-    // 4. Quick Actions
     const quickActions: PaletteItem[] = [
       {
         id: 'act:new',

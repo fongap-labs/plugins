@@ -260,7 +260,7 @@ const ZIP3_COMPAT_REGIONS = [
   {
     begin: 'function installHostSearch(',
     end: '\nwindow.__ModuleLoader__.load(',
-    sha1: 'fac6702e71274869ab83b820494f0ebb11816dc2',
+    sha1: '167c4b78a4a32b3edbc365a3560ef45604c9cca5',
   },
 ]
 

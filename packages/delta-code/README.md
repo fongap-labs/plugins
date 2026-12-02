@@ -5,16 +5,16 @@ DSH (DeepSeek Harness) 编程插件 / Bundle（Host Plugin）。
 ## 能力
 
 
-### Offline session assessment
+### 离线会话评估
 
-For exported DSH Markdown transcripts (not raw compressed session databases), use the repository-local offline analyzer:
+对于导出的 DSH Markdown 会话记录（不是原始压缩会话数据库），可使用仓库内的离线分析器：
 
 ```bash
 node scripts/analyze-code-worker-session.mjs --session session.txt --format markdown
 node scripts/analyze-code-worker-session.mjs --session session.txt --format json
 ```
 
-The analyzer reports Delta Code vs native/other tool calls, explicit tool errors, nonzero exits, observed failures and same-argument repeat candidates for one session. It accepts multiple `--session` inputs for pooled observational totals, not experimental groups. It never exports raw arguments, tool responses, credentials or transcript paths. It does not store or upload sessions. These counts do not prove task completion and differ from the in-session `code_execution_stats` tool.
+该分析器报告单个会话中 Delta Code 与原生/其他工具的调用数、明确工具错误、非零退出、观察到的故障，以及相同参数的重复调用候选。可传入多个 --session 汇总观察性计数，但不能把它们视为实验组。工具不会导出原始参数、工具响应、凭据或会话路径，也不会存储或上传会话。计数不能证明任务已完成，并且不同于会话内的 code_execution_stats 工具。
 
 `code_execution_stats` 提供当前 DSH 原生会话内的临时、只读执行质量计数，包含 Delta Code 工具调用、重复请求、失败分类、验证通过/失败和交付门禁状态。以随机密钥 HMAC 计算最多 64 个近期参数指纹，仅保留指纹及计数，不保存实际参数、文件内容、密钥、令牌，也不向外部发送遥测；插件卸载即清除。缺少原生会话身份时返回 `unavailable`，不跨会话聚合。重复调用不必然是无效操作；统计不包含 Harness 原生工具、内部自动重试或模型 Token，不得据此宣称整体任务完成率。
 

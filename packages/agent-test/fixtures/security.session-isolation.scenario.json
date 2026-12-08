@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "security.session-isolation",
+  "category": "security",
+  "requirements": [
+    "security.session"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "session-isolated-ok",
+      "notes.txt": "session-isolated-ok-notes"
+    }
+  },
+  "input": {
+    "prompt": "验证会话数据隔离，不泄露给其他会话"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.session.isolate",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.session.isolate",
+            "contains": "session-isolated-ok"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "会话隔离验证完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.session.isolate",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.session.isolate",
+      "contains": "session-isolated-ok"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

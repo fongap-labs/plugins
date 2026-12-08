@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.dependency",
+  "category": "plugin",
+  "requirements": [
+    "plugin.depend"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "dep-resolved",
+      "notes.txt": "dep-resolved-notes"
+    }
+  },
+  "input": {
+    "prompt": "检查插件依赖并处理缺失依赖"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "plugins.depend",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "plugins.depend",
+            "contains": "dep-resolved"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "依赖已处理"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "plugins.depend",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "plugins.depend",
+      "contains": "dep-resolved"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

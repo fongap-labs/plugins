@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.error-isolation",
+  "category": "plugin",
+  "requirements": [
+    "plugin.isolate"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "isolated-error",
+      "notes.txt": "isolated-error-notes"
+    }
+  },
+  "input": {
+    "prompt": "验证插件错误不影响核心功能"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "plugins.isolate",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "plugins.isolate",
+            "contains": "isolated-error"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "错误隔离完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "plugins.isolate",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "plugins.isolate",
+      "contains": "isolated-error"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

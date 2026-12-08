@@ -1,0 +1,28 @@
+{
+  "name": "@fongap-labs/agent-test",
+  "version": "0.0.0",
+  "private": false,
+  "type": "module",
+  "description": "Agent Test: UI-free, model-free automation test engine for Delta dev/next and Cordis plugins",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.json"
+  },
+  "bin": {
+    "agent-test": "lib/cli/bin.js"
+  },
+  "files": [
+    "lib/**/*.js",
+    "lib/**/*.d.ts",
+    "schemas",
+    "fixtures",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ]
+}

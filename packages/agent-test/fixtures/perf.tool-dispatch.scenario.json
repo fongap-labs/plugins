@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "perf.tool-dispatch",
+  "category": "performance",
+  "requirements": [
+    "perf.tool"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "dispatch-measured",
+      "notes.txt": "dispatch-measured-notes"
+    }
+  },
+  "input": {
+    "prompt": "测量工具调度延迟并读取 input.txt"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "dispatch-measured"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "调度延迟测量完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "dispatch-measured"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

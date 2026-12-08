@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.install-enable-disable-uninstall",
+  "category": "plugin",
+  "requirements": [
+    "plugin.lifecycle"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "plugin-managed",
+      "notes.txt": "plugin-managed-notes"
+    }
+  },
+  "input": {
+    "prompt": "安装、启用、禁用并卸载示例插件"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "plugins.install",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "plugins.install",
+            "contains": "plugin-managed"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "插件生命周期完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "plugins.install",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "plugins.install",
+      "contains": "plugin-managed"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

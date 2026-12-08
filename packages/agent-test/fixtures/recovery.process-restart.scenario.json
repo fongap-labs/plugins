@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "recovery.process-restart",
+  "category": "recovery",
+  "requirements": [
+    "recovery.process"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "process-restored",
+      "notes.txt": "process-restored-notes"
+    }
+  },
+  "input": {
+    "prompt": "进程重启后恢复任务状态"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.process.restart",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.process.restart",
+            "contains": "process-restored"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "进程重启恢复完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.process.restart",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.process.restart",
+      "contains": "process-restored"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

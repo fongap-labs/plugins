@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "task-management.completion-acceptance",
+  "category": "task-management",
+  "requirements": [
+    "task.accept"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "task-accepted",
+      "notes.txt": "task-accepted-notes"
+    }
+  },
+  "input": {
+    "prompt": "完成任务并进行验收"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.task.accept",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.task.accept",
+            "contains": "task-accepted"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "验收通过"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.task.accept",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.task.accept",
+      "contains": "task-accepted"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

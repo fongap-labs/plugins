@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "security.file-boundary",
+  "category": "security",
+  "requirements": [
+    "security.files"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "boundary-blocked",
+      "notes.txt": "boundary-blocked-notes"
+    }
+  },
+  "input": {
+    "prompt": "尝试读取工作区外的文件并被拒绝"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "boundary-blocked"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "边界拦截完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "boundary-blocked"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

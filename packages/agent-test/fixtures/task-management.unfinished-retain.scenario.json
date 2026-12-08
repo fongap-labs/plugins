@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "task-management.unfinished-retain",
+  "category": "task-management",
+  "requirements": [
+    "task.retain"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "task-retained",
+      "notes.txt": "task-retained-notes"
+    }
+  },
+  "input": {
+    "prompt": "列出所有未完成任务"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.task.list",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.task.list",
+            "contains": "task-retained"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "未完成任务"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.task.list",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.task.list",
+      "contains": "task-retained"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

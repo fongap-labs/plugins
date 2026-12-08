@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-runtime.max-execution-steps",
+  "category": "agent-runtime",
+  "requirements": [
+    "agent.runtime.steps"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "steps-content",
+      "notes.txt": "steps-content-notes"
+    }
+  },
+  "input": {
+    "prompt": "读取 input.txt"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "steps-content"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "步数受限完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "steps-content"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 2
+  },
+  "cleanup": "remove"
+}

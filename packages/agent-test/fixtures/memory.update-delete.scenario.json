@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "memory.update-delete",
+  "category": "session",
+  "requirements": [
+    "memory.manage"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "memory-managed",
+      "notes.txt": "memory-managed-notes"
+    }
+  },
+  "input": {
+    "prompt": "更新记忆内容后删除该记忆"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.memory.manage",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.memory.manage",
+            "contains": "memory-managed"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "记忆已删除"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.memory.manage",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.memory.manage",
+      "contains": "memory-managed"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

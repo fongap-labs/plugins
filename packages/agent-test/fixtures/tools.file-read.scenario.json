@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "tools.file-read",
+  "category": "tools",
+  "requirements": [
+    "tools.file.read"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "agent-test-content",
+      "notes.txt": "agent-test-content-notes"
+    }
+  },
+  "input": {
+    "prompt": "读取 input.txt 并返回内容"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "agent-test-content"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "文件读取完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "agent-test-content"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

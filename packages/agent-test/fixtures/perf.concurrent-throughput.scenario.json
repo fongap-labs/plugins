@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "perf.concurrent-throughput",
+  "category": "performance",
+  "requirements": [
+    "perf.throughput"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "throughput-measured",
+      "notes.txt": "throughput-measured-notes"
+    }
+  },
+  "input": {
+    "prompt": "并发读取多个文件并测量吞吐量"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "throughput-measured"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "吞吐量测量完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "throughput-measured"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

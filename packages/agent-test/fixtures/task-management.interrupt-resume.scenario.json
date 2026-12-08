@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "task-management.interrupt-resume",
+  "category": "task-management",
+  "requirements": [
+    "task.resume"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "task-resumed",
+      "notes.txt": "task-resumed-notes"
+    }
+  },
+  "input": {
+    "prompt": "中断当前任务后恢复执行"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.task.resume",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.task.resume",
+            "contains": "task-resumed"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "任务已恢复"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.task.resume",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.task.resume",
+      "contains": "task-resumed"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "perf.task-scheduling",
+  "category": "performance",
+  "requirements": [
+    "perf.schedule"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "schedule-measured",
+      "notes.txt": "schedule-measured-notes"
+    }
+  },
+  "input": {
+    "prompt": "测量任务调度延迟"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.task.schedule",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.task.schedule",
+            "contains": "schedule-measured"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "调度延迟测量完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.task.schedule",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.task.schedule",
+      "contains": "schedule-measured"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "task-management.incremental-update",
+  "category": "task-management",
+  "requirements": [
+    "task.incremental"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "task-updated",
+      "notes.txt": "task-updated-notes"
+    }
+  },
+  "input": {
+    "prompt": "将任务状态更新为进行中，再更新为已完成"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.task.update",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.task.update",
+            "contains": "task-updated"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "状态已更新"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.task.update",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.task.update",
+      "contains": "task-updated"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.lifecycle",
+  "category": "plugin",
+  "requirements": [
+    "plugin.lc"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "lc-verified",
+      "notes.txt": "lc-verified-notes"
+    }
+  },
+  "input": {
+    "prompt": "验证插件生命周期管理（加载、启动、停止）"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "plugins.lifecycle",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "plugins.lifecycle",
+            "contains": "lc-verified"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "生命周期验证完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "plugins.lifecycle",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "plugins.lifecycle",
+      "contains": "lc-verified"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

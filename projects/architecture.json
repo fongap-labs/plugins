@@ -58,6 +58,20 @@
       ],
       "standalone_release": false,
       "allowed_workspace_dependencies": []
+    },
+    {
+      "package": "@fongap-labs/agent-test",
+      "path": "packages/agent-test",
+      "capabilities": [
+        "test-engine",
+        "mock-model",
+        "scenario-runner",
+        "plugin-evaluator",
+        "verifier",
+        "reporter"
+      ],
+      "standalone_release": false,
+      "allowed_workspace_dependencies": []
     }
   ],
   "host_authority": [

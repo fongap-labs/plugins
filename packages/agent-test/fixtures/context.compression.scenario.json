@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "context.compression",
+  "category": "context",
+  "requirements": [
+    "context.compression"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "context-fact",
+      "notes.txt": "context-fact-notes"
+    }
+  },
+  "input": {
+    "prompt": "压缩上下文但保留关键事实"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.context.compress",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.context.compress",
+            "contains": "context-fact"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "关键事实已保留"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.context.compress",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.context.compress",
+      "contains": "context-fact"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

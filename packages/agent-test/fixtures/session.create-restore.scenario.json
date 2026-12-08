@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "session.create-restore",
+  "category": "session",
+  "requirements": [
+    "session.create"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "session-restored",
+      "notes.txt": "session-restored-notes"
+    }
+  },
+  "input": {
+    "prompt": "创建会话并恢复之前的会话状态"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.session.create",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.session.create",
+            "contains": "session-restored"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "会话已恢复"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.session.create",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.session.create",
+      "contains": "session-restored"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

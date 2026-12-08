@@ -14,6 +14,6 @@ export const messages = {
     "toolResultContainsMismatch": "工具结果不包含预期内容 {expected}。",
     "toolResultMismatch": "工具结果与预期值不匹配。",
     "injectedFault": "已模拟故障：{scenario}。",
-    "reportUsage": "用法：agent-test report <command> --run <path> --format json|junit|markdown|csv"
+    "reportUsage": "用法：运行 agent-test report 命令，使用 --run 指定文件路径，并使用 --format 选择 json、junit、markdown 或 csv 格式。"
   }
 };

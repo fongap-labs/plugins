@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Report Generator: JSON / JUnit XML / Markdown / CSV outputs.
+// Report formats.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getMessages } from "../i18n/index.js";
@@ -39,7 +39,7 @@ export function toJUnit(result: RunResult): string {
   for (const r of result.results) {
     lines.push(`    <testcase name="${escXml(result.scenarioId)}[repeat ${r.repeat}]" classname="${escXml(result.scenarioCategory)}" time="${(r.durationMs / 1000).toFixed(3)}">`);
     if (r.status !== "PASS") {
-      lines.push(`      <failure message="${escXml(r.status)}">${escXml(r.error ?? r.status)}</failure>`);
+      lines.push(`      <failure>${escXml(r.status)}: ${escXml(r.error ?? r.status)}</failure>`);
     }
     lines.push(`    </testcase>`);
   }

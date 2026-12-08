@@ -2,6 +2,7 @@
 // Report Generator: JSON / JUnit XML / Markdown / CSV outputs.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { getMessages } from "../i18n/index.js";
 
 export interface RunResult {
   scenarioId: string;
@@ -89,7 +90,7 @@ async function main(argv: string[]): Promise<number> {
   const runPath = argv[argv.indexOf("--run") + 1];
   const format = argv[argv.indexOf("--format") + 1] ?? "json";
   if (!command || !runPath) {
-    console.error("Usage: agent-test report <command> --run <path> --format json|junit|markdown|csv");
+    console.error(getMessages().errors.reportUsage);
     return 1;
   }
   const result: RunResult = JSON.parse(readFileSync(runPath, "utf8"));

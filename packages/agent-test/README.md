@@ -20,6 +20,8 @@ pnpm build   # 编译到 lib/
 pnpm test    # 运行自测
 ```
 
+设置 `AGENT_TEST_LOCALE=zh-CN` 可切换为简体中文提示，默认使用英文。
+
 ## 场景协议（v1）
 字段完整列表见 `schemas/scenario.schema.json`。关键点：
 - `requirements` 用语义能力标识（如 `tools.file.read`），由 Adapter 转为具体工具名

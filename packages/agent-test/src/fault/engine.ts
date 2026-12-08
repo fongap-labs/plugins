@@ -2,6 +2,8 @@
 // Injects faults into protocol/model/tool boundaries without modifying the agent under test.
 // All faults are simulated and explicitly flagged; never confused with real failures.
 
+import { formatMessage, getMessages } from "../i18n/index.js";
+
 export type FaultCategory =
   | "model" | "protocol" | "tool" | "mcp" | "plugin" | "session" | "process" | "resource";
 
@@ -100,14 +102,15 @@ export class FaultInjectionEngine {
 
   /** Translate a fault event into a protocol-level failure response (model/protocol boundaries). */
   protocolFailure(event: FaultEvent): { status: number; body: unknown; isFault: true } {
+    const messages = getMessages().errors;
     switch (event.scenario) {
-      case "rate_limit": return { status: 429, body: { error: { message: "rate limit", code: "rate_limit" } }, isFault: true };
-      case "server_error": return { status: 500, body: { error: { message: "internal server error", code: "server_error" } }, isFault: true };
-      case "service_unavailable": return { status: 503, body: { error: { message: "service unavailable", code: "service_unavailable" } }, isFault: true };
+      case "rate_limit": return { status: 429, body: { error: { message: messages.rateLimitExceeded, code: "rate_limit" } }, isFault: true };
+      case "server_error": return { status: 500, body: { error: { message: messages.internalServerError, code: "server_error" } }, isFault: true };
+      case "service_unavailable": return { status: 503, body: { error: { message: messages.serviceUnavailable, code: "service_unavailable" } }, isFault: true };
       case "invalid_json": return { status: 200, body: "{not-json", isFault: true };
-      case "missing_field": return { status: 400, body: { error: { message: "model field required", code: "missing_field" } }, isFault: true };
+      case "missing_field": return { status: 400, body: { error: { message: messages.modelFieldRequired, code: "missing_field" } }, isFault: true };
       case "abrupt_end": return { status: 200, body: "partial", isFault: true };
-      default: return { status: 500, body: { error: { message: `fault ${event.scenario}`, code: event.scenario } }, isFault: true };
+      default: return { status: 500, body: { error: { message: formatMessage(messages.injectedFault, { scenario: event.scenario }), code: event.scenario } }, isFault: true };
     }
   }
 

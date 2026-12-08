@@ -1,15 +1,6 @@
-// Mock Model Engine: scenario-driven deterministic state machine.
-// Zero runtime deps; pure logic, no real model access, no wall-clock coupling.
-//
-// Turn semantics:
-// - emit step: returns the scripted response (tool call or text) and advances.
-// - expect step: gates progress on the tool result the agent actually sent.
-//   A matching tool result advances past the gate and the engine continues
-//   consuming further scripted steps in the same turn; a mismatch fails the
-//   turn so the agent cannot receive scripted success without doing the work.
-// - exhausted script: explicit error; the engine never invents content.
 
 import type { ScenarioModel } from "../scenario/types.js";
+import { formatMessage, getMessages } from "../i18n/index.js";
 
 export interface MockModelOptions {
   seed?: number;
@@ -62,17 +53,18 @@ function matchesExpectation(
   expected: { capability?: string; contains?: string; equals?: string },
   actual: MockModelToolResult | undefined
 ): { ok: boolean; code?: MockModelErrorCode; message?: string } {
+  const messages = getMessages().errors;
   if (actual === undefined) {
-    return { ok: false, code: "TOOL_RESULT_MISSING", message: "agent sent no tool result for the expected step" };
+    return { ok: false, code: "TOOL_RESULT_MISSING", message: messages.toolResultMissing };
   }
   if (expected.capability !== undefined && actual.capability !== undefined && actual.capability !== expected.capability) {
-    return { ok: false, code: "TOOL_RESULT_MISMATCH", message: `expected capability ${expected.capability}, got ${actual.capability}` };
+    return { ok: false, code: "TOOL_RESULT_MISMATCH", message: formatMessage(messages.toolCapabilityMismatch, { expected: expected.capability, actual: actual.capability }) };
   }
   if (expected.equals !== undefined && actual.content !== expected.equals) {
-    return { ok: false, code: "TOOL_RESULT_MISMATCH", message: `tool result does not equal ${JSON.stringify(expected.equals)}` };
+    return { ok: false, code: "TOOL_RESULT_MISMATCH", message: formatMessage(messages.toolResultEqualsMismatch, { expected: JSON.stringify(expected.equals) }) };
   }
   if (expected.contains !== undefined && !actual.content.includes(expected.contains)) {
-    return { ok: false, code: "TOOL_RESULT_MISMATCH", message: `tool result does not contain ${JSON.stringify(expected.contains)}` };
+    return { ok: false, code: "TOOL_RESULT_MISMATCH", message: formatMessage(messages.toolResultContainsMismatch, { expected: JSON.stringify(expected.contains) }) };
   }
   return { ok: true };
 }
@@ -101,13 +93,13 @@ export class MockModelEngine {
     let pendingToolResult = turn.lastToolResult;
     while (true) {
       if (this.stepIndex >= this.model.steps.length) {
-        return { type: "error", error: { code: "SCRIPT_EXHAUSTED", message: "mock model script exhausted" }, done: true };
+        return { type: "error", error: { code: "SCRIPT_EXHAUSTED", message: getMessages().errors.scriptExhausted }, done: true };
       }
       const step = this.model.steps[this.stepIndex];
       if ("expect" in step) {
         const verdict = matchesExpectation(step.expect.toolResult, pendingToolResult);
         if (!verdict.ok) {
-          return { type: "error", error: { code: verdict.code ?? "TOOL_RESULT_MISMATCH", message: verdict.message ?? "tool result mismatch" }, done: true };
+          return { type: "error", error: { code: verdict.code ?? "TOOL_RESULT_MISMATCH", message: verdict.message ?? getMessages().errors.toolResultMismatch }, done: true };
         }
         this.stepIndex += 1;
         pendingToolResult = undefined;

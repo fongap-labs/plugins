@@ -1,8 +1,3 @@
-// Local Mock Model Protocol Server.
-// Zero-runtime-dependency HTTP server on 127.0.0.1:port, scenario-driven,
-// records every request for assertions. Never proxies to a real model.
-// Protocol family: OpenAI Chat Completions (/v1/chat/completions, SSE) and
-// Anthropic Messages (/v1/messages, SSE). Dynamic port default; loopback only.
 
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
@@ -10,6 +5,7 @@ import { isIP } from "node:net";
 import type { MockModelEngine, MockModelTurn, MockModelResponse } from "../mock/engine.js";
 import type { NormalizedRequest, WireProtocol } from "./protocol.js";
 import { normalizeRequest } from "./protocol.js";
+import { formatMessage, getMessages } from "../i18n/index.js";
 
 export interface MockServerOptions {
   /** Loopback host; defaults to 127.0.0.1. */
@@ -172,7 +168,7 @@ export function createMockServer(options: MockServerOptions = {}): MockServer {
 
     let body: unknown;
     try { body = await readJsonBody(request); } catch {
-      sendJson(response, 400, { error: { message: "invalid JSON body", code: "invalid_json" } });
+      sendJson(response, 400, { error: { message: getMessages().errors.invalidJsonBody, code: "invalid_json" } });
       return;
     }
     record.body = body;
@@ -184,7 +180,7 @@ export function createMockServer(options: MockServerOptions = {}): MockServer {
     } else if (path.endsWith("/v1/messages") && request.method === "POST") {
       protocol = "anthropic-messages";
     } else {
-      sendJson(response, 404, { error: { message: `no mock endpoint for ${path}`, code: "no_mock_endpoint" } });
+      sendJson(response, 404, { error: { message: formatMessage(getMessages().errors.noMockEndpoint, { path }), code: "no_mock_endpoint" } });
       return;
     }
     record.protocol = protocol;
@@ -195,7 +191,7 @@ export function createMockServer(options: MockServerOptions = {}): MockServer {
     }
 
     if (engine === null) {
-      writeErrorResponse(response, 503, "engine_unbound", "mock engine not bound", protocol === "anthropic-messages");
+      writeErrorResponse(response, 503, "engine_unbound", getMessages().errors.engineNotBound, protocol === "anthropic-messages");
       return;
     }
 
@@ -264,7 +260,7 @@ export function createMockServer(options: MockServerOptions = {}): MockServer {
 
   server = createServer((request, response) => {
     handler(request, response).catch(error => {
-      try { sendJson(response, 500, { error: { message: String(error), code: "server_error" } }); } catch { /* closed */ }
+      try { sendJson(response, 500, { error: { message: String(error), code: "server_error" } }); } catch {}
     });
   });
 

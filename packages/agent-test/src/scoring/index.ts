@@ -1,5 +1,4 @@
-// Scoring: 两套独立评分体系（Agent Engineering Score / Plugin Effect Score）。
-// 权重版本化，通过集中配置管理，不硬编码业务代码。
+// Score weights.
 
 export interface ScoreWeights {
   [dimension: string]: number;
@@ -9,25 +8,25 @@ export const AGENT_SCORE_VERSION = "1.0";
 export const PLUGIN_SCORE_VERSION = "1.0";
 
 export const DEFAULT_AGENT_WEIGHTS: ScoreWeights = {
-  "运行核心": 15,
-  "任务管理": 10,
-  "上下文管理": 10,
-  "会话与记忆": 10,
-  "工具与 MCP": 10,
-  "插件机制": 10,
-  "异常恢复": 10,
-  "安全隐私": 10,
-  "性能与资源": 10,
-  "模型协议": 5
+  "runtimeCore": 15,
+  "taskManagement": 10,
+  "contextManagement": 10,
+  "sessionAndMemory": 10,
+  "toolsAndMcp": 10,
+  "pluginSystem": 10,
+  "errorRecovery": 10,
+  "securityPrivacy": 10,
+  "performanceResources": 10,
+  "modelProtocol": 5
 };
 
 export const DEFAULT_PLUGIN_WEIGHTS: ScoreWeights = {
-  "功能有效性": 30,
-  "功能增益": 25,
-  "兼容性": 15,
-  "性能成本": 10,
-  "安全性": 10,
-  "可逆性": 10
+  "effectiveness": 30,
+  "gain": 25,
+  "compatibility": 15,
+  "performanceCost": 10,
+  "security": 10,
+  "reversibility": 10
 };
 
 export interface ScoreConfig {

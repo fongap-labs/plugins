@@ -1,5 +1,5 @@
-// Metrics Collector: 统一性能及资源采集。输出样本数、Mean/Median/P95/P99/Min/Max。
-// 区分冷启动/热启动、Agent 自身处理时间 vs Mock 延迟、被测 Agent vs 测试工具资源。
+// Metric collection.
+// Statistical summaries.
 
 export interface MetricSample {
   name: string;

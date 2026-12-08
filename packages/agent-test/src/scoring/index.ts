@@ -52,7 +52,7 @@ export function computeAgentScore(
 export function computePluginScore(
   dimensionScores: Record<string, number>,
   weights: ScoreWeights = DEFAULT_PLUGIN_WEIGHTS,
-  vetoed = false
+  isVetoed = false
 ): { dimensions: Record<string, number>; total: number; vetoed: boolean } {
   const dimensions: Record<string, number> = {};
   let total = 0;
@@ -62,6 +62,6 @@ export function computePluginScore(
     total += score * (weight / 100);
   }
   total = Math.round(total * 100) / 100;
-  if (vetoed) total = 0;
-  return { dimensions, total, vetoed };
+  if (isVetoed) total = 0;
+  return { dimensions, total, vetoed: isVetoed };
 }

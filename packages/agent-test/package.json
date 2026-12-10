@@ -6,7 +6,7 @@
   "description": "Agent Test: UI-free, model-free automation test engine for Delta dev/next and Cordis plugins",
   "license": "MIT",
   "engines": {
-    "node": ">=22.0.0"
+    "node": "26.13.1"
   },
   "scripts": {
     "test": "node --test \"tests/**/*.test.mjs\"",

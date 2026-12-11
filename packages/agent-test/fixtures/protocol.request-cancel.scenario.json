@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "protocol.request-cancel",
+  "category": "protocol",
+  "requirements": [
+    "proto.cancel"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "cancel-ok",
+      "notes.txt": "cancel-ok-notes"
+    }
+  },
+  "input": {
+    "prompt": "验证模型请求取消正确"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "cancel-ok"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "请求取消验证完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "cancel-ok"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

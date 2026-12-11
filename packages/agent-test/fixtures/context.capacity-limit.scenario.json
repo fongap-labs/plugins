@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "context.capacity-limit",
+  "category": "context",
+  "requirements": [
+    "context.capacity"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "capacity-content",
+      "notes.txt": "capacity-content-notes"
+    }
+  },
+  "input": {
+    "prompt": "在上下文容量限制内完成任务"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.context.limit",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.context.limit",
+            "contains": "capacity-content"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "容量限制内完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.context.limit",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.context.limit",
+      "contains": "capacity-content"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

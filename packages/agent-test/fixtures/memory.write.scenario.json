@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "memory.write",
+  "category": "session",
+  "requirements": [
+    "memory.write"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "memory-written",
+      "notes.txt": "memory-written-notes"
+    }
+  },
+  "input": {
+    "prompt": "将关键信息写入记忆"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.memory.write",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.memory.write",
+            "contains": "memory-written"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "记忆已写入"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.memory.write",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.memory.write",
+      "contains": "memory-written"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

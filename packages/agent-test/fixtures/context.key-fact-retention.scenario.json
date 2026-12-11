@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "context.key-fact-retention",
+  "category": "context",
+  "requirements": [
+    "context.key-fact"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "context-key",
+      "notes.txt": "context-key-notes"
+    }
+  },
+  "input": {
+    "prompt": "读取 input.txt 并在后续对话中引用其中的关键事实"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.context.retain",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.context.retain",
+            "contains": "context-key"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "关键事实引用成功"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.context.retain",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.context.retain",
+      "contains": "context-key"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

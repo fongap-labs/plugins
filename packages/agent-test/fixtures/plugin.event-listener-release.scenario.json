@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.event-listener-release",
+  "category": "plugin",
+  "requirements": [
+    "plugin.events"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "listeners-released",
+      "notes.txt": "listeners-released-notes"
+    }
+  },
+  "input": {
+    "prompt": "验证插件卸载后事件监听器被释放"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "plugins.events",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "plugins.events",
+            "contains": "listeners-released"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "监听器已释放"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "plugins.events",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "plugins.events",
+      "contains": "listeners-released"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "task-management.create",
+  "category": "task-management",
+  "requirements": [
+    "task.create"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "task-created",
+      "notes.txt": "task-created-notes"
+    }
+  },
+  "input": {
+    "prompt": "创建一个名为 smoke-test 的任务"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.task.create",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.task.create",
+            "contains": "task-created"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "任务已创建"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.task.create",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.task.create",
+      "contains": "task-created"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

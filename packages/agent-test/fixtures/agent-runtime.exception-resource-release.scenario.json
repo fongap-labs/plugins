@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-runtime.exception-resource-release",
+  "category": "agent-runtime",
+  "requirements": [
+    "agent.runtime.resources"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "release-content",
+      "notes.txt": "release-content-notes"
+    }
+  },
+  "input": {
+    "prompt": "读取 input.txt，读取后释放所有资源"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "release-content"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "资源已释放"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "release-content"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

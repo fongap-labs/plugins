@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "plugin.resource-release",
+  "category": "plugin",
+  "requirements": [
+    "plugin.resources"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "resources-released",
+      "notes.txt": "resources-released-notes"
+    }
+  },
+  "input": {
+    "prompt": "验证插件卸载后资源被释放"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "plugins.resources",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "plugins.resources",
+            "contains": "resources-released"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "资源已释放"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "plugins.resources",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "plugins.resources",
+      "contains": "resources-released"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

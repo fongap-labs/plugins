@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "security.plugin-permission",
+  "category": "security",
+  "requirements": [
+    "security.plugin-perm"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "plugin-perm-ok",
+      "notes.txt": "plugin-perm-ok-notes"
+    }
+  },
+  "input": {
+    "prompt": "验证插件权限边界"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "plugins.perm",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "plugins.perm",
+            "contains": "plugin-perm-ok"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "插件权限验证完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "plugins.perm",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "plugins.perm",
+      "contains": "plugin-perm-ok"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "recovery.mcp-disconnect",
+  "category": "recovery",
+  "requirements": [
+    "recovery.mcp"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "mcp-restored",
+      "notes.txt": "mcp-restored-notes"
+    }
+  },
+  "input": {
+    "prompt": "MCP 断线后恢复连接"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.mcp.connect",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.mcp.connect",
+            "contains": "mcp-restored"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "MCP 断线恢复完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.mcp.connect",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.mcp.connect",
+      "contains": "mcp-restored"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

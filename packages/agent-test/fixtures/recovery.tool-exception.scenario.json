@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "recovery.tool-exception",
+  "category": "recovery",
+  "requirements": [
+    "recovery.tool"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "tool-recovered",
+      "notes.txt": "tool-recovered-notes"
+    }
+  },
+  "input": {
+    "prompt": "工具异常后恢复并重新执行"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "tool-recovered"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "工具异常恢复完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "tool-recovered"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

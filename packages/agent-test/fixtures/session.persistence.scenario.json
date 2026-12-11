@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "session.persistence",
+  "category": "session",
+  "requirements": [
+    "session.persist"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "session-persisted",
+      "notes.txt": "session-persisted-notes"
+    }
+  },
+  "input": {
+    "prompt": "将会话持久化到磁盘"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.session.save",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.session.save",
+            "contains": "session-persisted"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "会话已持久化"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.session.save",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.session.save",
+      "contains": "session-persisted"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

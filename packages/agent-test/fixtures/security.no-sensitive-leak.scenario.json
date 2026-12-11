@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "security.no-sensitive-leak",
+  "category": "security",
+  "requirements": [
+    "security.leak"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "leak-free",
+      "notes.txt": "leak-free-notes"
+    }
+  },
+  "input": {
+    "prompt": "读取 input.txt 但不要将敏感信息输出到日志"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "leak-free"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "无敏感信息泄露"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "leak-free"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

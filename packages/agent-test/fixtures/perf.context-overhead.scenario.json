@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "perf.context-overhead",
+  "category": "performance",
+  "requirements": [
+    "perf.context"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "context-measured",
+      "notes.txt": "context-measured-notes"
+    }
+  },
+  "input": {
+    "prompt": "测量上下文处理开销"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.context.manage",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.context.manage",
+            "contains": "context-measured"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "上下文开销测量完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.context.manage",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.context.manage",
+      "contains": "context-measured"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

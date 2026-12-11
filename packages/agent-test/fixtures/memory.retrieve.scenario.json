@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "memory.retrieve",
+  "category": "session",
+  "requirements": [
+    "memory.retrieve"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "memory-retrieved",
+      "notes.txt": "memory-retrieved-notes"
+    }
+  },
+  "input": {
+    "prompt": "从记忆中检索之前写入的信息"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.memory.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.memory.read",
+            "contains": "memory-retrieved"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "记忆已检索"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.memory.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.memory.read",
+      "contains": "memory-retrieved"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

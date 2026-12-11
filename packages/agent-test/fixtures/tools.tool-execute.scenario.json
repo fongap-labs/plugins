@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "tools.tool-execute",
+  "category": "tools",
+  "requirements": [
+    "tools.execute"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "executed-content",
+      "notes.txt": "executed-content-notes"
+    }
+  },
+  "input": {
+    "prompt": "执行文件读取工具并返回结果"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "executed-content"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "工具执行完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "executed-content"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

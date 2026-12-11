@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "task-management.persistence",
+  "category": "task-management",
+  "requirements": [
+    "task.persistence"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "task-persisted",
+      "notes.txt": "task-persisted-notes"
+    }
+  },
+  "input": {
+    "prompt": "保存任务状态并确认持久化"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.task.save",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.task.save",
+            "contains": "task-persisted"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "已持久化"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.task.save",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.task.save",
+      "contains": "task-persisted"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

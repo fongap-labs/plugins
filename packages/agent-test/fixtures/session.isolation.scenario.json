@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "session.isolation",
+  "category": "session",
+  "requirements": [
+    "session.isolate"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "session-isolated",
+      "notes.txt": "session-isolated-notes"
+    }
+  },
+  "input": {
+    "prompt": "确保当前会话与其他会话隔离"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.session.isolate",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.session.isolate",
+            "contains": "session-isolated"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "会话隔离完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.session.isolate",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.session.isolate",
+      "contains": "session-isolated"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

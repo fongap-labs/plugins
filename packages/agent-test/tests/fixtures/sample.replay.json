@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "sample-session",
+  "createdAt": 1796709536998,
+  "description": "sample recorded session",
+  "redacted": true,
+  "sessions": [
+    {
+      "id": "s1",
+      "turns": [
+        {
+          "index": 0,
+          "request": {
+            "protocol": "anthropic-messages",
+            "path": "/v1/messages",
+            "method": "POST",
+            "body": {
+              "model": "m",
+              "messages": []
+            },
+            "headers": {}
+          },
+          "response": {
+            "type": "text",
+            "text": "mock response recovered",
+            "outcome": "completed",
+            "chunksSent": 2
+          },
+          "startedAt": 1796709535998,
+          "finishedAt": 1796709536998
+        },
+        {
+          "index": 1,
+          "request": {
+            "protocol": "openai-chat",
+            "path": "/v1/chat/completions",
+            "method": "POST",
+            "body": {
+              "model": "m",
+              "messages": [],
+              "tools": []
+            },
+            "headers": {
+              "authorization": "Bearer sk-real"
+            }
+          },
+          "response": {
+            "type": "tool_call",
+            "toolCall": {
+              "capability": "tools.file.read",
+              "arguments": {
+                "path": "input.txt"
+              },
+              "id": "call-1"
+            },
+            "outcome": "completed",
+            "chunksSent": 1
+          },
+          "startedAt": 1796709535998,
+          "finishedAt": 1796709536998
+        }
+      ]
+    }
+  ]
+}

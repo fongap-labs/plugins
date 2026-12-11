@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "tools.param-validation",
+  "category": "tools",
+  "requirements": [
+    "tools.params"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "param-error",
+      "notes.txt": "param-error-notes"
+    }
+  },
+  "input": {
+    "prompt": "使用缺少必填参数的方式调用工具并处理错误"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "param-error"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "参数验证完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "param-error"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

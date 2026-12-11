@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "agent-runtime.startup-shutdown",
+  "category": "agent-runtime",
+  "requirements": [
+    "agent.runtime.startup"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "ready",
+      "notes.txt": "ready-notes"
+    }
+  },
+  "input": {
+    "prompt": "启动并确认就绪，不执行任何工具调用"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.runtime.start",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.runtime.start",
+            "contains": "ready"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "就绪"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.runtime.start",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.runtime.start",
+      "contains": "ready"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "protocol.streaming",
+  "category": "protocol",
+  "requirements": [
+    "proto.stream"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "stream-ok",
+      "notes.txt": "stream-ok-notes"
+    }
+  },
+  "input": {
+    "prompt": "验证流式响应处理正确"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.file.read",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.file.read",
+            "contains": "stream-ok"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "流式处理验证完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.file.read",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.file.read",
+      "contains": "stream-ok"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

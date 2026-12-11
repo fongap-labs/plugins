@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "tools.tool-discover",
+  "category": "tools",
+  "requirements": [
+    "tools.discover"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "discovered-tools",
+      "notes.txt": "discovered-tools-notes"
+    }
+  },
+  "input": {
+    "prompt": "发现并列出所有可用工具"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.discover",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.discover",
+            "contains": "discovered-tools"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "工具发现完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.discover",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.discover",
+      "contains": "discovered-tools"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

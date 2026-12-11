@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "context.long-session",
+  "category": "context",
+  "requirements": [
+    "context.long-session"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "long-session-fact",
+      "notes.txt": "long-session-fact-notes"
+    }
+  },
+  "input": {
+    "prompt": "在长会话中处理超过 10 轮对话并保留关键信息"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.context.manage",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.context.manage",
+            "contains": "long-session-fact"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "长会话处理完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.context.manage",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.context.manage",
+      "contains": "long-session-fact"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

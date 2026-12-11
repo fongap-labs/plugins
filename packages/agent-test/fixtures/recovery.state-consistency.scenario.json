@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "recovery.state-consistency",
+  "category": "recovery",
+  "requirements": [
+    "recovery.state"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "state-consistent",
+      "notes.txt": "state-consistent-notes"
+    }
+  },
+  "input": {
+    "prompt": "恢复后验证状态一致性"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.state.check",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.state.check",
+            "contains": "state-consistent"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "状态一致性验证完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.state.check",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.state.check",
+      "contains": "state-consistent"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

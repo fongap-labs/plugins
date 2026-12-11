@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "perf.session-recovery",
+  "category": "performance",
+  "requirements": [
+    "perf.session"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "recovery-measured",
+      "notes.txt": "recovery-measured-notes"
+    }
+  },
+  "input": {
+    "prompt": "测量会话恢复时间"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.session.restore",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.session.restore",
+            "contains": "recovery-measured"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "会话恢复时间测量完成"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.session.restore",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.session.restore",
+      "contains": "recovery-measured"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

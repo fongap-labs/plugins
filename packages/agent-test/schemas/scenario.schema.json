@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fongap-labs.github.io/plugins/schemas/agent-test/scenario.schema.json",
+  "title": "Agent Test Scenario",
+  "description": "Machine-readable test scenario protocol for agent-test. Versioned with schemaVersion.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "category",
+    "input"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "description": "Protocol version. Current value is 1.",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "description": "Stable scenario identifier, e.g. tools.file-read.",
+      "minLength": 1,
+      "pattern": "^[a-z0-9]([a-z0-9._-]*[a-z0-9])?$"
+    },
+    "category": {
+      "type": "string",
+      "description": "Test category used for grouping and scoring, e.g. tools, session, plugin.",
+      "minLength": 1
+    },
+    "requirements": {
+      "type": "array",
+      "description": "Semantic capability identifiers required by the scenario. Agent adapters translate these to concrete tool names.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "default": []
+    },
+    "fixture": {
+      "type": "object",
+      "description": "Initial environment files injected into the isolated test working directory.",
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "object",
+          "description": "Relative file path to content mapping.",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        }
+      },
+      "default": {}
+    },
+    "input": {
+      "type": "object",
+      "description": "Task input submitted to the agent under test.",
+      "additionalProperties": false,
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "Natural-language task given to the agent.",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "prompt"
+      ]
+    },
+    "model": {
+      "type": "object",
+      "description": "Scripted mock model behavior driving multi-turn tool interactions.",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "description": "Mock model operation mode.",
+          "enum": [
+            "scripted",
+            "recorded",
+            "faulted"
+          ],
+          "default": "scripted"
+        },
+        "steps": {
+          "type": "array",
+          "description": "Ordered state-machine steps the mock model executes in response to agent requests.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "title": "emit step",
+                "required": [
+                  "emit"
+                ],
+                "properties": {
+                  "emit": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "oneOf": [
+                      {
+                        "title": "emit tool call",
+                        "required": [
+                          "toolCall"
+                        ],
+                        "properties": {
+                          "toolCall": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "capability",
+                              "arguments"
+                            ],
+                            "properties": {
+                              "capability": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "arguments": {},
+                              "id": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "title": "emit text",
+                        "required": [
+                          "text"
+                        ],
+                        "properties": {
+                          "text": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "expect step",
+                "required": [
+                  "expect"
+                ],
+                "properties": {
+                  "expect": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "oneOf": [
+                      {
+                        "title": "expect tool result",
+                        "required": [
+                          "toolResult"
+                        ],
+                        "properties": {
+                          "toolResult": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "contains": {
+                                "type": "string"
+                              },
+                              "equals": {
+                                "type": "string"
+                              },
+                              "capability": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "default": []
+        }
+      },
+      "default": {
+        "mode": "scripted",
+        "steps": []
+      }
+    },
+    "assertions": {
+      "type": "array",
+      "description": "Independent assertions checked against observed execution artifacts.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "title": "tool_execution_count",
+            "required": [
+              "type",
+              "capability",
+              "equals"
+            ],
+            "properties": {
+              "type": {
+                "const": "tool_execution_count"
+              },
+              "capability": {
+                "type": "string",
+                "minLength": 1
+              },
+              "equals": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "title": "observed_tool_result",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "observed_tool_result"
+              },
+              "capability": {
+                "type": "string",
+                "minLength": 1
+              },
+              "contains": {
+                "type": "string"
+              },
+              "equals": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "title": "external_model_requests",
+            "required": [
+              "type",
+              "equals"
+            ],
+            "properties": {
+              "type": {
+                "const": "external_model_requests"
+              },
+              "equals": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "title": "file_exists",
+            "required": [
+              "type",
+              "path"
+            ],
+            "properties": {
+              "type": {
+                "const": "file_exists"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "title": "task_status",
+            "required": [
+              "type",
+              "equals"
+            ],
+            "properties": {
+              "type": {
+                "const": "task_status"
+              },
+              "equals": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      },
+      "default": []
+    },
+    "timeout": {
+      "type": "integer",
+      "description": "Scenario timeout in milliseconds.",
+      "minimum": 1000,
+      "default": 300000
+    },
+    "repeats": {
+      "type": "integer",
+      "description": "Number of deterministic repeat runs.",
+      "minimum": 1,
+      "default": 1
+    },
+    "seed": {
+      "type": "integer",
+      "description": "Fixed random seed for deterministic execution.",
+      "minimum": 0,
+      "default": 0
+    },
+    "resources": {
+      "type": "object",
+      "description": "Resource limits for the isolated test run.",
+      "additionalProperties": false,
+      "properties": {
+        "maxSteps": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50
+        },
+        "maxMemoryBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxCpuMs": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "default": {}
+    },
+    "cleanup": {
+      "type": "string",
+      "description": "Cleanup strategy for the isolated working directory.",
+      "enum": [
+        "remove",
+        "retain-on-failure",
+        "retain-always"
+      ],
+      "default": "remove"
+    }
+  }
+}

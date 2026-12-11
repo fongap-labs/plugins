@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "id": "context.task-status-retention",
+  "category": "context",
+  "requirements": [
+    "context.task-status"
+  ],
+  "fixture": {
+    "files": {
+      "input.txt": "status-retained",
+      "notes.txt": "status-retained-notes"
+    }
+  },
+  "input": {
+    "prompt": "保留当前任务状态"
+  },
+  "model": {
+    "mode": "scripted",
+    "steps": [
+      {
+        "emit": {
+          "toolCall": {
+            "capability": "tools.context.status",
+            "arguments": {
+              "path": "input.txt"
+            }
+          }
+        }
+      },
+      {
+        "expect": {
+          "toolResult": {
+            "capability": "tools.context.status",
+            "contains": "status-retained"
+          }
+        }
+      },
+      {
+        "emit": {
+          "text": "任务状态已保留"
+        }
+      }
+    ]
+  },
+  "assertions": [
+    {
+      "type": "tool_execution_count",
+      "capability": "tools.context.status",
+      "equals": 1
+    },
+    {
+      "type": "observed_tool_result",
+      "capability": "tools.context.status",
+      "contains": "status-retained"
+    },
+    {
+      "type": "external_model_requests",
+      "equals": 0
+    },
+    {
+      "type": "task_status",
+      "equals": "completed"
+    }
+  ],
+  "timeout": 300000,
+  "repeats": 1,
+  "seed": 42,
+  "resources": {
+    "maxSteps": 50
+  },
+  "cleanup": "remove"
+}

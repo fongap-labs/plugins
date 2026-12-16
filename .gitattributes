@@ -1,2 +1,6 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
 # Keep the Node version pin as plain text with LF endings.
 packages/.nvmrc text eol=lf
